@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Palette: unchanged from paropkar-landing.jsx */
+@theme {
+  --color-ink: #12141c;
+  --color-ink-2: #1b1e29;
+  --color-paper: #f3efe4;
+  --color-marigold: #e8a93a;
+  --color-marigold-hover: #f0b654;
+  --color-jade: #5fa98c;
+  --color-ink-soft: #a8a397;
+  --color-line: rgb(243 239 228 / 0.12);
+
+  /* Type scale: three sizes plus one for section headings (SKILLS/UNSLOP §4) */
+  --text-big: clamp(2.5rem, 4.7vw, 4.25rem);
+  --text-big--line-height: 1.05;
+  --text-heading: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-heading--line-height: 1.2;
+  --text-body: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+}
+
+/* Fonts come from next/font variables set on <html> in layout.tsx */
+@theme inline {
+  --font-sans: var(--font-plex-sans), var(--font-plex-deva), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), var(--font-plex-deva), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-ink text-paper font-sans text-body;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-marigold);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
