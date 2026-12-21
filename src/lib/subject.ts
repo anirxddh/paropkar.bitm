@@ -1,0 +1,29 @@
+import { notFound } from "next/navigation";
+import { branches, courseTitle, getBranch, getCourse, getSemester, isValidSemester, semesterCodes } from "./curriculum";
+
+/** Every branch/semester/course path that a semester page links to. */
+export function subjectParams() {
+  return branches.flatMap((b) =>
+    b.semesters.flatMap((sem) =>
+      semesterCodes(sem).map((code) => ({ branch: b.id, sem: String(sem.n), code })),
+    ),
+  );
+}
+
+/** Resolve route params to a subject, or 404 if the course isn't in that semester. */
+export function resolveSubject(p: { branch: string; sem: string; code: string }) {
+  const branch = getBranch(p.branch);
+  if (!branch || !isValidSemester(p.sem)) notFound();
+  const sem = getSemester(branch, p.sem);
+  const code = p.code.toUpperCase();
+  if (!sem || !semesterCodes(sem).includes(code)) notFound();
+
+  return {
+    branch,
+    sem,
+    code,
+    title: courseTitle(code, sem),
+    course: getCourse(code),
+    base: `/learn/${branch.id}/${sem.n}/${code}`,
+  };
+}
