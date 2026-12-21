@@ -1,3 +1,4 @@
+import { BackToTop } from "@/components/landing/BackToTop";
 import { CampusStrip } from "@/components/landing/CampusStrip";
 import { FeatureBento } from "@/components/landing/FeatureBento";
 import { Footer } from "@/components/landing/Footer";
@@ -16,6 +17,7 @@ export default function Home() {
         <OpenSource />
       </main>
       <Footer />
+      <BackToTop />
     </>
   );
 }
