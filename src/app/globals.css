@@ -62,8 +62,8 @@
   background: var(--color-ink-2);
 }
 .glow-on {
-  height: 200vh;
-  height: 200svh;
+  height: 150vh;
+  height: 150svh;
   background: var(--color-paper); /* matches the open-source band above, so the seam is invisible */
 }
 .glow-on .glow-stage {
@@ -75,7 +75,7 @@
   display: grid;
   align-items: end;
   background: radial-gradient(
-    calc(55% + var(--g, 0) * 1.1%) calc(var(--g, 0) * 1.5%) at 50% 100%,
+    calc(55% + var(--g, 0) * 1.1%) calc(var(--g, 0) * 1.5%) at 50% var(--base, 100%),
     var(--color-ink-2) 52%,
     var(--color-marigold) 68%,
     var(--color-marigold-hover) 80%,
