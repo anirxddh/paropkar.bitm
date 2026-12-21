@@ -1,18 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { MobileMenu } from "./MobileMenu";
+import { GithubMark } from "./GithubMark";
 import { REPO_URL } from "./data";
-
-// Kept short on purpose: every feature is reached from its bento card.
-export const navLinks = [
-  { href: "/", label: "Home" },
-  { href: REPO_URL, label: "GitHub" },
-];
 
 export function Brand() {
   return (
-    <span className="flex items-baseline gap-2">
-      <span className="font-mono text-[1.15rem] font-bold tracking-tight">Paropkar</span>
+    <span className="flex items-baseline gap-2 whitespace-nowrap">
+      <span className="font-mono text-[1.15rem] font-bold tracking-tight">Paropkar · </span>
       <span className="text-small text-ink-soft" lang="hi">
         परोपकार
       </span>
@@ -20,24 +14,27 @@ export function Brand() {
   );
 }
 
-// Server component; only the hamburger menu (MobileMenu) runs on the client.
+// Brand on the left, GitHub + Sign in on the right, nothing in the middle.
+// Every feature is reached from its bento card, so there is no menu (on any screen size).
 export function Nav() {
   return (
     <nav className="sticky top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1180px] items-center justify-between px-[clamp(1.25rem,5vw,3rem)] py-4">
+      <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-4 px-[clamp(1.25rem,5vw,3rem)] py-4">
         <Link href="/" aria-label="Paropkar home">
           <Brand />
         </Link>
 
-        <div className="hidden items-center gap-7 md:flex">
-          {navLinks.map((l) => (
-            <Link key={l.label} href={l.href} className="text-small text-ink-soft transition-colors hover:text-paper">
-              {l.label}
-            </Link>
-          ))}
-        </div>
-
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Paropkar on GitHub"
+            title="GitHub"
+            className="grid size-10 place-items-center rounded-lg text-ink-soft transition-colors hover:bg-ink-2 hover:text-paper"
+          >
+            <GithubMark size={20} />
+          </a>
           {/* Wired to Google sign-in in Phase 0. */}
           <a
             href="#top"
@@ -45,7 +42,6 @@ export function Nav() {
           >
             Sign in <ArrowRight size={15} aria-hidden />
           </a>
-          <MobileMenu links={navLinks} />
         </div>
       </div>
     </nav>
