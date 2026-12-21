@@ -22,7 +22,7 @@ export function Footer() {
   return (
     <footer>
       <GlowReveal>
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-[clamp(1.25rem,5vw,4rem)] pt-16 pb-8 sm:gap-16">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-[clamp(1.25rem,5vw,4rem)] pt-16 pb-20 sm:gap-16">
           <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr] md:gap-16">
             <div>
               <p className="max-w-[30ch] font-mono text-heading font-semibold">
