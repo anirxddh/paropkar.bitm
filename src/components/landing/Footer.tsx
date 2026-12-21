@@ -13,7 +13,7 @@ const columns = [
       { href: REPO_URL, label: "GitHub", external: true },
       { href: `${REPO_URL}#readme`, label: "Contribute", external: true },
       { href: `${REPO_URL}/issues/new`, label: "Report a bug", external: true },
-      { href: "#top", label: "Privacy" }, // privacy page comes with sign-in (Phase 0)
+      { href: "/privacy", label: "Privacy" },
     ],
   },
 ];

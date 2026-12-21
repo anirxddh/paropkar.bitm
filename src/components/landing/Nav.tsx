@@ -1,5 +1,5 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { NavAccount } from "@/components/auth/NavAccount";
 import { GithubMark } from "./GithubMark";
 import { REPO_URL } from "./data";
 
@@ -35,13 +35,7 @@ export function Nav() {
           >
             <GithubMark size={20} />
           </a>
-          {/* Wired to Google sign-in in Phase 0. */}
-          <a
-            href="#top"
-            className="inline-flex items-center gap-2 rounded-lg bg-marigold px-4 py-2.5 font-mono text-small font-semibold whitespace-nowrap text-ink transition hover:-translate-y-px hover:bg-marigold-hover"
-          >
-            Sign in <ArrowRight size={15} aria-hidden />
-          </a>
+          <NavAccount />
         </div>
       </div>
     </nav>

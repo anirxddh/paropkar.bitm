@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export function Hero() {
   return (
@@ -17,13 +18,12 @@ export function Hero() {
       </p>
 
       <div className="flex animate-rise flex-wrap items-center gap-5 [animation-delay:200ms]">
-        {/* Wired to Google sign-in in Phase 0. */}
-        <a
-          href="#top"
+        <Link
+          href="/signin"
           className="inline-flex items-center gap-2.5 rounded-[10px] bg-marigold px-[22px] py-[15px] font-mono text-[0.95rem] font-semibold text-ink transition hover:-translate-y-0.5 hover:bg-marigold-hover"
         >
           Continue with your BITM email <ArrowRight size={16} aria-hidden />
-        </a>
+        </Link>
         <a href="#features" className="border-b border-line py-2 text-paper/80 transition hover:border-paper hover:text-paper">
           See what&apos;s inside ↓
         </a>
