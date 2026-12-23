@@ -54,3 +54,6 @@ paropkar-bitm-context.md
 # OS files
 Thumbs.db
 desktop.ini
+
+# Google OAuth secret downloads
+client_secret*.json
