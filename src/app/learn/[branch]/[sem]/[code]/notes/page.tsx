@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ResourcesSoon } from "@/components/learn/ResourcesSoon";
+import { ResourceList } from "@/components/learn/ResourceList";
 import { resolveSubject } from "@/lib/subject";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[branch]/[sem]/[code]/notes">): Promise<Metadata> {
@@ -17,6 +17,6 @@ export default function NotesPage({ params }: PageProps<"/learn/[branch]/[sem]/[
 }
 
 async function Body({ params }: { params: PageProps<"/learn/[branch]/[sem]/[code]/notes">["params"] }) {
-  const { title } = resolveSubject(await params);
-  return <ResourcesSoon kind="notes" title={title} />;
+  const { code, title } = resolveSubject(await params);
+  return <ResourceList code={code} title={title} kinds={["notes", "guide"]} />;
 }
