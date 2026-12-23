@@ -32,7 +32,7 @@ const sections = [
   {
     h: "Where it lives",
     p: [
-      "Accounts and profiles are stored with Supabase (Mumbai region). Uploaded files are stored with Cloudflare R2. Both are used only to run the site.",
+      "Accounts and profiles are stored with Supabase (Mumbai region). Uploaded files are stored with Backblaze B2. Both are used only to run the site.",
     ],
   },
   {

@@ -10,6 +10,14 @@ export function subjectParams() {
   );
 }
 
+let codes: Set<string> | undefined;
+
+/** Every course code any branch lists, for checking uploads on the server. */
+export function isKnownCourse(code: string) {
+  codes ??= new Set(subjectParams().map((p) => p.code));
+  return codes.has(code);
+}
+
 /** Resolve route params to a subject, or 404 if the course isn't in that semester. */
 export function resolveSubject(p: { branch: string; sem: string; code: string }) {
   const branch = getBranch(p.branch);
