@@ -89,7 +89,13 @@ export const categories: Category[] = [
         desc: "This week's menu and timings for your campus, rated by the people actually eating it.",
         lead: true,
       },
-      { icon: CalendarDays, name: "Timetable Maker", desc: "Build your week once. Stop asking your classmate every morning." },
+      {
+        icon: CalendarDays,
+        name: "Timetable Maker",
+        desc: "Build your week once. Stop asking your classmate every morning.",
+        live: true,
+        href: "/timetable",
+      },
       { icon: SquareCheck, name: "Attendance Tracker", desc: "Know exactly how many classes you can still miss." },
       { icon: Trophy, name: "Events & Hackathons", desc: "Every fest, workshop and hackathon on your campus." },
       {
