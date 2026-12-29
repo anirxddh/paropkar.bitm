@@ -59,6 +59,7 @@ The site is still being built and isn't online yet. These parts work today:
 | **Syllabus**          | Modules, books and course outcomes for each subject, from the official curriculum books             |
 | **Semester Timeline** | Countdown to the next exam, with class dates, exams and holidays. Students can correct a wrong date |
 | **Timetable**         | Your week, your next class, and a copy of a classmate's timetable if they've shared one             |
+| **Attendance**        | Mark each class with one tap, and see how many you can still miss while staying at 75%              |
 | **Accounts**          | Sign in with Google or an email link, for college emails only, with a profile you can delete        |
 
 <br>
@@ -74,7 +75,6 @@ The site is still being built and isn't online yet. These parts work today:
 
 ### Next
 
-- [ ] **Attendance Tracker**: how many classes you can still miss, using your timetable
 - [ ] **Mess Feed**: this week's menu and timings, rated by the students eating it
 - [ ] **Library Deadlines**: a reminder before the fine
 - [ ] **Events and Hackathons**: every fest, workshop and hackathon on your campus
