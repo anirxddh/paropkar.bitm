@@ -1,6 +1,6 @@
 // Server-side access to the private Backblaze B2 bucket, through its
 // S3-compatible API. The secret key never leaves the server: the browser only
-// gets short-lived signed URLs, one to upload a file and one to open it.
+// gets short-lived signatures, one to upload a file and one to open it.
 import { AwsClient } from "aws4fetch";
 
 type Storage = { client: AwsClient; base: string };
@@ -38,19 +38,23 @@ function need() {
 }
 
 /**
- * A URL the browser can PUT one file to, valid for `seconds`. The file's hash
- * is part of the signature, so the URL can't be used to store anything else.
+ * What the browser needs to PUT one file: the URL and signed headers, usable
+ * for about 15 minutes. The file's hash is part of the signature, so they can't
+ * be used to store anything else. The signature has to travel in headers:
+ * Backblaze ignores the hash when the signature is in the URL.
  */
-export async function presignUpload(key: string, sha256: string, seconds = 600) {
+export async function signUpload(key: string, sha256: string) {
   const { client, base } = need();
-  const url = new URL(`${base}/${key}`);
-  url.searchParams.set("X-Amz-Expires", String(seconds));
-  const signed = await client.sign(url.toString(), {
-    method: "PUT",
-    headers: { "x-amz-content-sha256": sha256 },
-    aws: { signQuery: true },
-  });
-  return signed.url;
+  const url = `${base}/${key}`;
+  const { headers } = await client.sign(url, { method: "PUT", headers: { "x-amz-content-sha256": sha256 } });
+  return {
+    url,
+    headers: {
+      authorization: headers.get("authorization")!,
+      "x-amz-date": headers.get("x-amz-date")!,
+      "x-amz-content-sha256": sha256,
+    },
+  };
 }
 
 const WINDOW_S = 6 * 60 * 60;

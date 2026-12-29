@@ -177,7 +177,7 @@ function UploadForm({
 
     setPhase({ at: "uploading", pct: 0 });
     try {
-      await put(sign.body.url, chosen, (pct) => setPhase({ at: "uploading", pct }));
+      await put(sign.body, chosen, (pct) => setPhase({ at: "uploading", pct }));
     } catch {
       setPhase({ at: "idle" });
       return setError("The upload stopped. Check your connection and try again.");
@@ -455,20 +455,25 @@ async function post(url: string, body: object) {
   const json = (await res.json().catch(() => ({}))) as {
     error?: string;
     url?: string;
+    headers?: Record<string, string>;
     duplicate?: { title: string; subject_code: string };
   };
   return { ok: res.ok, status: res.status, body: json };
 }
 
 /** PUT with progress events, which fetch() can't report for uploads. */
-function put(url: string | undefined, file: Candidate, onProgress: (pct: number) => void) {
+function put(
+  { url, headers }: { url?: string; headers?: Record<string, string> },
+  file: Candidate,
+  onProgress: (pct: number) => void,
+) {
   return new Promise<void>((resolve, reject) => {
-    if (!url) return reject(new Error("no url"));
+    if (!url || !headers) return reject(new Error("not signed"));
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
     xhr.setRequestHeader("content-type", "application/pdf");
-    // Part of the signature: storage rejects anything but this exact file.
-    xhr.setRequestHeader("x-amz-content-sha256", file.sha256);
+    // The signature covers the file's hash: storage rejects any other file.
+    for (const [name, value] of Object.entries(headers)) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
     xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(String(xhr.status))));
     xhr.onerror = () => reject(new Error("network"));

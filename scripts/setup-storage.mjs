@@ -53,7 +53,7 @@ await post("b2_update_bucket", {
       corsRuleName: "paropkarUploads",
       allowedOrigins: origins,
       allowedOperations: ["s3_put", "s3_get", "s3_head"],
-      allowedHeaders: ["content-type", "x-amz-content-sha256"],
+      allowedHeaders: ["authorization", "content-type", "x-amz-content-sha256", "x-amz-date"],
       exposeHeaders: [],
       maxAgeSeconds: 3600,
     },
