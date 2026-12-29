@@ -1,7 +1,9 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AuthFrame } from "@/components/auth/AuthFrame";
+import { AuthFrame, AuthHead } from "@/components/auth/AuthFrame";
+import { primary } from "@/components/ui/styles";
 
 export const metadata: Metadata = { title: "Couldn't sign you in · Paropkar", robots: { index: false } };
 
@@ -31,13 +33,9 @@ async function Message({ searchParams }: { searchParams: PageProps<"/auth/error"
   const m = reason === "domain" ? messages.domain : messages.failed;
   return (
     <>
-      <h1 className="font-mono text-heading font-bold">{m.title}</h1>
-      <p className="mt-3 text-ink-soft">{m.body}</p>
-      <Link
-        href="/signin"
-        className="mt-8 inline-flex rounded-lg bg-marigold px-5 py-3 font-mono text-small font-semibold text-ink transition hover:bg-marigold-hover"
-      >
-        Try again
+      <AuthHead title={m.title}>{m.body}</AuthHead>
+      <Link href="/signin" className={primary}>
+        Try again <ArrowRight size={16} aria-hidden />
       </Link>
     </>
   );

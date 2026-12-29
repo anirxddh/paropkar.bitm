@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 // Google and the email link both land here with ?code=… (PKCE flow).
@@ -27,9 +28,4 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/welcome?next=${encodeURIComponent(next)}`);
   }
   return NextResponse.redirect(`${origin}${next}`);
-}
-
-/** Only allow same-site paths, so the link can't bounce users to another site. */
-function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
 }

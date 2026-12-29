@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AuthFrame } from "@/components/auth/AuthFrame";
+import { AuthFrame, AuthHead } from "@/components/auth/AuthFrame";
 import { WelcomeForm } from "@/components/auth/WelcomeForm";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Welcome · Paropkar", robots: { index: false } };
 
 export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
   return (
-    <AuthFrame>
-      <h1 className="font-mono text-heading font-bold">Welcome to Paropkar</h1>
-      <p className="mt-3 mb-8 text-ink-soft">
-        Three quick details so uploads show the right campus and branch. You can change them later.
-      </p>
+    <AuthFrame width="form">
+      <AuthHead title="Welcome to Paropkar">This sets up your own campus. You can change it later in Profile.</AuthHead>
       <Suspense fallback={<div aria-hidden className="h-96 animate-pulse rounded-xl bg-ink-2" />}>
         <Form searchParams={searchParams} />
       </Suspense>
@@ -22,8 +20,7 @@ export default function WelcomePage({ searchParams }: PageProps<"/welcome">) {
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/welcome">["searchParams"] }) {
-  const { next: nextParam } = await searchParams;
-  const next = typeof nextParam === "string" && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
+  const next = safeNext((await searchParams).next);
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();

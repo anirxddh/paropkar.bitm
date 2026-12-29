@@ -1,12 +1,11 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { hostelsAt, profileError } from "@/lib/campus";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 
 export type WelcomeState = { error?: string };
-
-const CAMPUSES = ["mesra", "deoghar", "jaipur", "noida", "patna"];
-const BRANCHES = ["cse", "ece", "eee", "mech", "other"];
 
 export async function saveProfile(_prev: WelcomeState, form: FormData): Promise<WelcomeState> {
   const supabase = await createClient();
@@ -14,22 +13,24 @@ export async function saveProfile(_prev: WelcomeState, form: FormData): Promise<
   const userId = claims?.claims.sub;
   if (!userId) redirect("/signin");
 
-  const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
-  const campus = String(form.get("campus") ?? "");
-  const branch = String(form.get("branch") ?? "");
-  const batch = Number(form.get("batch_year"));
-  const nextRaw = String(form.get("next") ?? "/");
-  const next = nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/";
+  const profile = {
+    name: String(form.get("name") ?? "").trim().replace(/\s+/g, " "),
+    campus: String(form.get("campus") ?? ""),
+    branch: String(form.get("branch") ?? ""),
+    batch_year: Number(form.get("batch_year")),
+  };
+  const wrong = profileError(profile);
+  if (wrong) return { error: wrong };
 
-  if (name.length < 1 || name.length > 80) return { error: "Enter your name (up to 80 characters)." };
-  if (!CAMPUSES.includes(campus)) return { error: "Pick your campus." };
-  if (!BRANCHES.includes(branch)) return { error: "Pick your branch." };
-  if (!Number.isInteger(batch) || batch < 2015 || batch > 2040) return { error: "Pick your batch year." };
+  const hostels = hostelsAt(profile.campus);
+  const hostel = hostels.length ? String(form.get("hostel") ?? "") : null;
+  if (hostel !== null && !hostels.some((h) => h.id === hostel)) return { error: "Pick your hostel." };
 
-  const { error } = await supabase
-    .from("profiles")
-    .upsert({ id: userId, name, campus, branch, batch_year: batch }, { onConflict: "id" });
-  if (error) return { error: "Couldn't save your profile. Try again." };
+  const failed = { error: "Couldn't save your profile. Try again." };
+  const saved = await supabase.from("profiles").upsert({ id: userId, ...profile }, { onConflict: "id" });
+  if (saved.error) return failed;
+  const own = await supabase.from("profile_private").upsert({ id: userId, hostel }, { onConflict: "id" });
+  if (own.error) return failed;
 
-  redirect(next);
+  redirect(safeNext(form.get("next")));
 }

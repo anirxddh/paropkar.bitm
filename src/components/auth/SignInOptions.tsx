@@ -1,7 +1,12 @@
 "use client";
 
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
+import { AuthHead } from "@/components/auth/AuthFrame";
+import { notify } from "@/components/ui/Notice";
+import { field, label, primary, quiet, secondary } from "@/components/ui/styles";
+import { safeNext } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/client";
 
 const DOMAIN = "bitmesra.ac.in";
@@ -9,7 +14,7 @@ const DOMAIN = "bitmesra.ac.in";
 /** Where to go after sign-in: ?next=/some/path on this page, same-site only. */
 function callbackUrl() {
   const next = new URLSearchParams(window.location.search).get("next");
-  const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safe = safeNext(next);
   return `${window.location.origin}/auth/callback?next=${encodeURIComponent(safe)}`;
 }
 
@@ -27,6 +32,7 @@ function GoogleMark() {
 export function SignInOptions() {
   const [mode, setMode] = useState<"idle" | "google" | "email" | "sent">("idle");
   const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function google() {
@@ -46,21 +52,24 @@ export function SignInOptions() {
     }
   }
 
-  async function sendLink(e: React.FormEvent) {
-    e.preventDefault();
+  async function sendLink(e?: React.FormEvent) {
+    e?.preventDefault();
+    const again = mode === "sent";
     setError(null);
     const address = email.trim().toLowerCase();
     if (!address.endsWith(`@${DOMAIN}`)) {
       setError(`Use your @${DOMAIN} address.`);
       return;
     }
-    setMode("email");
+    if (!again) setMode("email");
+    setSending(true);
     const { error } = await createClient().auth.signInWithOtp({
       email: address,
       options: { emailRedirectTo: callbackUrl() },
     });
+    setSending(false);
     if (error) {
-      setMode("idle");
+      if (!again) setMode("idle");
       setError(
         /rate|limit|seconds/i.test(error.message)
           ? "Too many links sent just now. Wait a minute and try again."
@@ -69,73 +78,90 @@ export function SignInOptions() {
       return;
     }
     setMode("sent");
+    if (again) notify("Link sent again");
   }
+
+  const problem = error && (
+    <p role="alert" className="text-small text-marigold">
+      {error}
+    </p>
+  );
 
   if (mode === "sent") {
     return (
-      <div role="status" className="rounded-2xl border border-line bg-ink-2 p-6">
-        <Mail className="mb-3 text-marigold" aria-hidden />
-        <p className="font-semibold">Check your college inbox</p>
-        <p className="mt-2 text-small text-ink-soft">
-          We sent a sign-in link to <span className="text-paper">{email.trim().toLowerCase()}</span>. Open it on this
-          device. It can take a minute, and may land in Spam.
-        </p>
+      <div role="status">
+        <AuthHead title="Check your college inbox">
+          We sent a sign-in link to <span className="break-words">{email.trim().toLowerCase()}</span>. Open it on this
+          device.
+        </AuthHead>
+        <div className="grid gap-2">
+          <button type="button" onClick={() => sendLink()} disabled={sending} className={secondary}>
+            {sending ? "Sending…" : "Send it again"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              setMode("idle");
+            }}
+            className={quiet}
+          >
+            Use a different address
+          </button>
+          {problem}
+        </div>
+        <p className="mt-8 text-small text-ink-soft">It can take a minute, and may land in Spam.</p>
       </div>
     );
   }
 
   return (
-    <div className="grid gap-6">
-      <button
-        type="button"
-        onClick={google}
-        disabled={mode !== "idle"}
-        className="inline-flex items-center justify-center gap-3 rounded-lg bg-marigold px-5 py-3.5 font-mono text-small font-semibold text-ink transition hover:bg-marigold-hover disabled:opacity-60"
-      >
-        <span className="grid size-6 place-items-center rounded-full bg-paper">
-          <GoogleMark />
-        </span>
-        {mode === "google" ? "Opening Google…" : "Continue with Google"}
-      </button>
+    <>
+      <AuthHead title="Sign in with your college email">
+        Browsing is open to everyone. Sign in to upload, upvote and see your own campus.
+      </AuthHead>
+      <div className="grid gap-8">
+        <button type="button" onClick={google} disabled={mode !== "idle"} className={primary}>
+          <span className="grid size-6 place-items-center rounded-full bg-paper">
+            <GoogleMark />
+          </span>
+          {mode === "google" ? "Opening Google…" : "Continue with Google"}
+        </button>
 
-      <div className="flex items-center gap-3 text-small text-ink-soft">
-        <span className="h-px flex-1 bg-line" />
-        or get a link by email
-        <span className="h-px flex-1 bg-line" />
-      </div>
-
-      <form onSubmit={sendLink} className="grid gap-3">
-        <label htmlFor="email" className="text-small text-ink-soft">
-          College email
-        </label>
-        <div className="flex gap-2">
-          <input
-            id="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            required
-            placeholder={`btech10001.24@${DOMAIN}`}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="min-w-0 flex-1 rounded-lg border border-line bg-ink-2 px-4 py-3 text-small text-paper placeholder:text-ink-soft/60 focus:border-marigold focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={mode !== "idle"}
-            aria-label="Send sign-in link"
-            className="grid shrink-0 place-items-center rounded-lg border border-line px-4 text-paper transition hover:border-paper/40 disabled:opacity-60"
-          >
-            <ArrowRight size={18} aria-hidden />
-          </button>
+        <div className="flex items-center gap-4 text-small text-ink-soft">
+          <span className="h-px flex-1 bg-line" />
+          or get a link by email
+          <span className="h-px flex-1 bg-line" />
         </div>
-      </form>
 
-      {error && (
-        <p role="alert" className="text-small text-marigold">
-          {error}
+        <form onSubmit={sendLink} className="grid gap-3">
+          <label className="grid gap-2">
+            <span className={label}>College email</span>
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              placeholder={`btech10001.24@${DOMAIN}`}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={field}
+            />
+          </label>
+          <button type="submit" disabled={mode !== "idle"} className={secondary}>
+            {sending ? "Sending…" : "Email me a link"} <ArrowRight size={16} aria-hidden />
+          </button>
+        </form>
+        {problem}
+
+        <p className="text-small text-ink-soft">
+          Only @{DOMAIN} addresses, from any campus. We store your name, email, campus, hostel, branch and batch, and
+          what you share or upvote.{" "}
+          <Link href="/privacy" className="text-paper underline underline-offset-4 hover:text-marigold">
+            Privacy
+          </Link>
         </p>
-      )}
-    </div>
+      </div>
+    </>
   );
 }
