@@ -1,15 +1,14 @@
 "use client";
 
-import { ArrowRight, CalendarDays, Check, ExternalLink, Plus } from "lucide-react";
-import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { CalendarDays, Check, ExternalLink, Plus } from "lucide-react";
+import { useMemo, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { notify } from "@/components/ui/Notice";
 import { primary, secondary } from "@/components/ui/styles";
+import { SignedIn, ToolLoading, ToolPage, type Profile } from "@/components/ui/Tool";
 import { branchLabel } from "@/lib/campus";
 import { datesFor, type DateChange } from "@/lib/dates";
 import { campusLabel } from "@/lib/resources";
-import { useMe, type Me } from "@/lib/supabase/use-me";
 import {
   clash,
   classesIn,
@@ -19,7 +18,6 @@ import {
   moveClass,
   newId,
   nextCard,
-  nowInIndia,
   removeClass,
   semesterOf,
   subjectsFor,
@@ -27,88 +25,47 @@ import {
   type Class,
   type Slotted,
 } from "@/lib/timetable";
+import { useNow } from "@/lib/use-now";
 import { ClassForm, type ClassInput } from "./ClassForm";
 import { DayView } from "./DayView";
 import { useTimetable, type Offer } from "./use-timetable";
 import { WeekGrid } from "./WeekGrid";
 
-type Profile = NonNullable<Me["profile"]>;
+const TITLE = "Timetable";
 
 export function Timetable({ changes }: { changes: DateChange[] }) {
-  const me = useMe();
-  if (me?.profile) return <MyTimetable userId={me.id} profile={me.profile} changes={changes} />;
-  if (me === undefined || (me && me.profile === undefined)) return <Loading />;
-
   return (
-    <Page>
-      <EmptyState
-        icon={CalendarDays}
-        title="Build your week once"
-        text="Sign in to keep your own timetable. Holidays and mid-sems are already left out."
-      >
-        <Link href={`${me ? "/welcome" : "/signin"}?next=%2Ftimetable`} className={`${primary} max-sm:w-full max-sm:px-2`}>
-          {me ? "Finish signing up" : "Sign in with your college email"} <ArrowRight size={16} aria-hidden />
-        </Link>
-      </EmptyState>
-    </Page>
+    <SignedIn
+      title={TITLE}
+      path="/timetable"
+      icon={CalendarDays}
+      heading="Build your week once"
+      text="Sign in to keep your own timetable. Holidays and mid-sems are already left out."
+    >
+      {(userId, profile) => <MyTimetable userId={userId} profile={profile} changes={changes} />}
+    </SignedIn>
   );
 }
 
-function Page({ actions, children }: { actions?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-6 sm:gap-8">
-      <header className="flex min-h-11 items-center justify-between gap-4">
-        <h1 className="font-mono text-heading font-semibold">Timetable</h1>
-        {actions}
-      </header>
-      {children}
-    </div>
-  );
-}
-
-function Loading() {
-  return (
-    <Page>
-      <div aria-busy className="h-60 animate-pulse rounded-2xl border border-line bg-ink-2" />
-    </Page>
-  );
-}
-
-/** The current minute, so countdowns keep up. 0 before the page wakes up. */
-function useMinute() {
-  return useSyncExternalStore(
-    (changed) => {
-      const t = setInterval(changed, 5000);
-      document.addEventListener("visibilitychange", changed);
-      return () => {
-        clearInterval(t);
-        document.removeEventListener("visibilitychange", changed);
-      };
-    },
-    () => Math.floor(Date.now() / 60_000),
-    () => 0,
-  );
-}
-
-export function MyTimetable({ userId, profile, changes }: { userId: string; profile: Profile; changes: DateChange[] }) {
+function MyTimetable({ userId, profile, changes }: { userId: string; profile: Profile; changes: DateChange[] }) {
   const { mine, offer, save, reload } = useTimetable(userId);
   const [ownInstead, setOwnInstead] = useState(false);
   /** The open form: a new class (maybe with a slot picked), or one being changed. */
   const [form, setForm] = useState<{ slot?: Slotted; editing?: Class } | null>(null);
 
-  const now = nowInIndia(useMinute() * 60_000);
+  const now = useNow();
   const dates = useMemo(() => datesFor(profile.campus, changes), [profile.campus, changes]);
 
-  if (mine === undefined) return <Loading />;
+  if (mine === undefined) return <ToolLoading title={TITLE} />;
   if (mine === null)
     return (
-      <Page>
+      <ToolPage title={TITLE}>
         <EmptyState icon={CalendarDays} title="Couldn’t load your timetable" text="Check your connection, then try again.">
           <button type="button" onClick={reload} className={primary}>
             Try again
           </button>
         </EmptyState>
-      </Page>
+      </ToolPage>
     );
 
   const { classes, shared } = mine;
@@ -187,7 +144,7 @@ export function MyTimetable({ userId, profile, changes }: { userId: string; prof
 
   if (!classes.length)
     return (
-      <Page>
+      <ToolPage title={TITLE}>
         {offer && !ownInstead ? (
           <ClassOffer
             offer={offer}
@@ -209,7 +166,7 @@ export function MyTimetable({ userId, profile, changes }: { userId: string; prof
           </EmptyState>
         )}
         {dialog}
-      </Page>
+      </ToolPage>
     );
 
   const card = nextCard(classes, dates, now);
@@ -220,7 +177,8 @@ export function MyTimetable({ userId, profile, changes }: { userId: string; prof
   const view = { classes, shown, week, dates, now, next: card ?? undefined, onOpen: open, onMove: move };
 
   return (
-    <Page
+    <ToolPage
+      title={TITLE}
       actions={
         <div className="flex gap-3">
           {canShare && (
@@ -276,7 +234,7 @@ export function MyTimetable({ userId, profile, changes }: { userId: string; prof
         </button>
       )}
       {dialog}
-    </Page>
+    </ToolPage>
   );
 }
 

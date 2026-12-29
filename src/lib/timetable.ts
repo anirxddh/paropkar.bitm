@@ -107,6 +107,13 @@ export function weekToShow(dates: TimelineDate[], today: string) {
   return mondayOf(day);
 }
 
+/** That day's classes, in order. None on holidays, in mid-sems, or outside the semester. */
+export function classesOn(classes: Class[], dates: TimelineDate[], date: string) {
+  if (noClasses(dates, date)) return [];
+  const monday = mondayOf(date);
+  return classesIn(classes, monday).filter((c) => c.day === daysBetween(monday, date) + 1);
+}
+
 export type Held = { date: string; c: Class };
 
 /** Every class still to come or on now, looking up to `days` ahead. */
@@ -115,11 +122,8 @@ export function comingUp(classes: Class[], dates: TimelineDate[], now: Now, days
   // Four classes are enough for the card, once they span more than one day.
   for (let i = 0; i < days && !(held.length > 3 && held[0].date !== held.at(-1)!.date); i++) {
     const date = addDays(now.day, i);
-    if (noClasses(dates, date)) continue;
-    const monday = mondayOf(date);
-    const day = daysBetween(monday, date) + 1;
-    for (const c of classesIn(classes, monday)) {
-      if (c.day === day && (i > 0 || c.end > now.minutes)) held.push({ date, c });
+    for (const c of classesOn(classes, dates, date)) {
+      if (i > 0 || c.end > now.minutes) held.push({ date, c });
     }
   }
   return held;
@@ -154,7 +158,8 @@ function dayName(day: string, today: string, start = false) {
   if (day === addDays(today, 1)) return start ? "Tomorrow" : "tomorrow";
   return shortDay(day);
 }
-function duration(minutes: number) {
+/** "8 minutes", or "2 hr 40 min" */
+export function duration(minutes: number) {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   if (!h) return m === 1 ? "1 minute" : `${m} minutes`;
