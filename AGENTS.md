@@ -19,3 +19,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Project context
 
 Read `paropkar-bitm-context.md` first: goals, stack, phases, and how to work with the owner on this project.
+
+## Design
+
+The Figma file is the only UI reference: https://www.figma.com/design/cxaXNKEpsezHBKlOEAGQBY/Paropkar.BITM-Website-Design
+Open the matching screen before building or changing a page. If something isn't drawn there, ask before inventing it.
+
+- Exception: the landing page's gradient footer stays exactly as built. Figma can't draw it.
+- Shared looks live in `src/components/ui/` (buttons, pills, fields, sheets, the Undo notice). Use them instead of new styles.
