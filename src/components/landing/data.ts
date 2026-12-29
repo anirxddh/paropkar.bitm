@@ -92,7 +92,13 @@ export const categories: Category[] = [
       { icon: CalendarDays, name: "Timetable Maker", desc: "Build your week once. Stop asking your classmate every morning." },
       { icon: SquareCheck, name: "Attendance Tracker", desc: "Know exactly how many classes you can still miss." },
       { icon: Trophy, name: "Events & Hackathons", desc: "Every fest, workshop and hackathon on your campus." },
-      { icon: TrendingUp, name: "Semester Timeline", desc: "Where you are in the semester, and what's coming next." },
+      {
+        icon: TrendingUp,
+        name: "Semester Timeline",
+        desc: "Where you are in the semester, and what's coming next.",
+        live: true,
+        href: "/semester",
+      },
     ],
   },
   {
