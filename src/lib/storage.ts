@@ -38,10 +38,8 @@ function need() {
 }
 
 /**
- * What the browser needs to PUT one file: the URL and signed headers, usable
- * for about 15 minutes. The file's hash is part of the signature, so they can't
- * be used to store anything else. The signature has to travel in headers:
- * Backblaze ignores the hash when the signature is in the URL.
+ * URL and signed headers for one upload, valid for about 15 minutes and only for
+ * this exact file. Keep them as headers: Backblaze ignores the hash in a signed URL.
  */
 export async function signUpload(key: string, sha256: string) {
   const { client, base } = need();
@@ -57,12 +55,12 @@ export async function signUpload(key: string, sha256: string) {
   };
 }
 
+// How long an open link stays the same, in seconds.
 const WINDOW_S = 6 * 60 * 60;
 
 /**
- * A URL that opens a file. The signing time is rounded down to a 6-hour
- * window, so repeat visits get the same URL and the browser reuses its copy
- * instead of spending our free download allowance again.
+ * A URL that opens a file. It stays the same within a window, so the browser
+ * reuses its copy instead of spending our free download allowance again.
  */
 export async function presignOpen(key: string) {
   const { client, base } = need();
@@ -97,7 +95,9 @@ export async function looksLikePdf(key: string) {
   return head.includes("%PDF-");
 }
 
+/** Removes a stored file. False if storage refused. */
 export async function deleteObject(key: string) {
   const { client, base } = need();
-  await client.fetch(`${base}/${key}`, { method: "DELETE" });
+  const res = await client.fetch(`${base}/${key}`, { method: "DELETE" });
+  return res.ok;
 }

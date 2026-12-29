@@ -1,8 +1,14 @@
-import { CAMPUSES, EXAMS, KINDS, MAX_UPLOAD_BYTES, type Campus, type Exam, type Kind } from "./resources";
+import { EXAMS, KINDS, MAX_UPLOAD_BYTES, paperTitle, type Exam, type Kind } from "./resources";
 import { isKnownCourse } from "./subject";
 
 export type FileFields = { code: string; kind: Kind; sha256: string; size: number };
-export type MetaFields = { title: string; campus: Campus; exam: Exam | null; year: number | null; pages: number | null };
+export type MetaFields = {
+  title: string;
+  professor: string | null;
+  exam: Exam | null;
+  year: number | null;
+  pages: number | null;
+};
 
 const fail = (error: string) => ({ ok: false as const, error });
 
@@ -21,27 +27,31 @@ export function checkFile(body: Record<string, unknown>) {
 }
 
 export function checkMeta(body: Record<string, unknown>, kind: Kind) {
-  const title = String(body.title ?? "").trim().replace(/\s+/g, " ");
-  const campus = String(body.campus ?? "") as Campus;
-  const examRaw = body.exam ? String(body.exam) : null;
-  const yearRaw = body.year ? Number(body.year) : null;
-  const pagesRaw = body.pages ? Number(body.pages) : null;
   const thisYear = new Date().getFullYear();
+  const year = body.year ? Number(body.year) : null;
+  if (year !== null && (!Number.isInteger(year) || year < 2000 || year > thisYear)) return fail("Pick a valid year.");
 
-  if (title.length < 3 || title.length > 120) return fail("Give it a title (3 to 120 characters).");
-  if (!CAMPUSES.some((c) => c.id === campus)) return fail("Pick a campus.");
-
-  let exam: Exam | null = null;
-  if (kind === "pyq") {
-    if (!examRaw || !Object.hasOwn(EXAMS, examRaw)) return fail("Pick which exam this paper is from.");
-    exam = examRaw as Exam;
-    if (yearRaw === null) return fail("Pick the exam year.");
-  }
-  if (yearRaw !== null && (!Number.isInteger(yearRaw) || yearRaw < 2000 || yearRaw > thisYear))
-    return fail("Pick a valid year.");
-
+  const pagesRaw = body.pages ? Number(body.pages) : null;
   const pages = pagesRaw !== null && Number.isInteger(pagesRaw) && pagesRaw > 0 && pagesRaw <= 5000 ? pagesRaw : null;
-  return { ok: true as const, value: { title, campus, exam, year: yearRaw, pages } satisfies MetaFields };
+
+  if (kind === "pyq") {
+    const exam = String(body.exam ?? "");
+    if (!Object.hasOwn(EXAMS, exam)) return fail("Pick which exam this paper is from.");
+    if (year === null) return fail("Pick the exam year.");
+    const value: MetaFields = { title: paperTitle(exam as Exam, year), professor: null, exam: exam as Exam, year, pages };
+    return { ok: true as const, value };
+  }
+
+  const title = tidy(body.title);
+  if (title.length < 3 || title.length > 120) return fail("Give it a title (3 to 120 characters).");
+  const professor = kind === "notes" ? tidy(body.professor) : "";
+  if (professor && (professor.length < 2 || professor.length > 60)) return fail("Check the professor's name (2 to 60 characters).");
+  const value: MetaFields = { title, professor: professor || null, exam: null, year, pages };
+  return { ok: true as const, value };
+}
+
+function tidy(v: unknown) {
+  return typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "";
 }
 
 export function json(status: number, body: object) {

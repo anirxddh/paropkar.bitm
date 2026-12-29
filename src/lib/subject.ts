@@ -26,12 +26,15 @@ export function resolveSubject(p: { branch: string; sem: string; code: string })
   const code = p.code.toUpperCase();
   if (!sem || !semesterCodes(sem).includes(code)) notFound();
 
+  const slot = sem.slots.find((s) => ("code" in s ? s.code === code : s.options.includes(code)));
+
   return {
     branch,
     sem,
     code,
     title: courseTitle(code, sem),
     course: getCourse(code),
+    credits: slot?.credits ?? null,
     base: `/learn/${branch.id}/${sem.n}/${code}`,
   };
 }

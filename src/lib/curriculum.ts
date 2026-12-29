@@ -1,4 +1,4 @@
-import { branches, SEMESTER_COUNT, type Branch, type Semester, type Slot } from "@/data/curriculum";
+import { branches, SEMESTER_COUNT, type Branch, type Semester } from "@/data/curriculum";
 import eceSyllabus from "@/data/syllabus/ece.json";
 
 export type Module = { n: number; title: string; topics: string; hours: number | null };
@@ -48,8 +48,8 @@ export function semesterCredits(sem: Semester) {
   return sem.slots.reduce((sum, s) => sum + s.credits, 0);
 }
 
-export function slotHasSyllabus(slot: Slot) {
-  return "code" in slot ? Boolean(getCourse(slot.code)) : slot.options.length > 0;
+export function creditsLabel(c: number) {
+  return c === 0 ? "No credits" : `${c} ${c === 1 ? "credit" : "credits"}`;
 }
 
 /** Title for a course code: the curriculum table's name, falling back to the sheet's. */

@@ -1,6 +1,8 @@
-// Shared by the browser and the server: limits, labels and the row shape for
-// uploaded notes, PYQs and study guides.
+// Limits, labels and the row shape for uploads, shared by browser and server.
+// Labels are safe to edit. The ids and keys are saved in the database: adding or
+// changing one also needs a migration for the matching `check` in supabase/migrations.
 
+/** Also enforced by the `size_bytes` check in the database. */
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 /** Above this size the upload dialog offers to shrink the PDF first. */
 export const COMPRESS_OFFER_BYTES = 5 * 1024 * 1024;
@@ -16,7 +18,7 @@ export type Campus = (typeof CAMPUSES)[number]["id"];
 
 export const KINDS = {
   notes: "Notes",
-  guide: "Study guide",
+  guide: "Guide",
   pyq: "Question paper",
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -46,6 +48,7 @@ export type Resource = {
   campus: Campus;
   exam: Exam | null;
   year: number | null;
+  professor: string | null;
   size_bytes: number;
   pages: number | null;
   upvotes: number;
@@ -53,7 +56,7 @@ export type Resource = {
 };
 
 export const RESOURCE_COLUMNS =
-  "id, subject_code, kind, title, campus, exam, year, size_bytes, pages, upvotes, created_at";
+  "id, subject_code, kind, title, campus, exam, year, professor, size_bytes, pages, upvotes, created_at";
 
 export function fileKey(kind: Kind, code: string, sha256: string) {
   return `${kind}/${code}/${sha256}.pdf`;
@@ -71,6 +74,11 @@ export function formatBytes(n: number) {
 
 export function campusLabel(id: string) {
   return CAMPUSES.find((c) => c.id === id)?.label ?? id;
+}
+
+/** "End-sem 2026": papers are named by what they are, not by the uploader. */
+export function paperTitle(exam: Exam, year: number) {
+  return `${exam === "other" ? "Question paper" : EXAMS[exam]} ${year}`;
 }
 
 /** Cache tag for one subject's list, cleared when someone uploads or votes. */
