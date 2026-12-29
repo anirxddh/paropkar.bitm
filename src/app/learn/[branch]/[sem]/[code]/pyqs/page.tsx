@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ResourceList } from "@/components/learn/ResourceList";
+import { ListSkeleton, ResourceList } from "@/components/learn/ResourceList";
 import { resolveSubject } from "@/lib/subject";
 
-export async function generateMetadata({ params }: PageProps<"/learn/[branch]/[sem]/[code]/pyqs">): Promise<Metadata> {
+type Props = PageProps<"/learn/[branch]/[sem]/[code]/pyqs">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code, title } = resolveSubject(await params);
   return { title: `${title} (${code}) PYQs · Paropkar` };
 }
 
-export default function PyqsPage({ params }: PageProps<"/learn/[branch]/[sem]/[code]/pyqs">) {
+export default function PyqsPage({ params }: Props) {
   return (
-    <Suspense fallback={<div aria-hidden className="h-64 animate-pulse rounded-2xl border border-line bg-ink-2" />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Body params={params} />
     </Suspense>
   );
 }
 
-async function Body({ params }: { params: PageProps<"/learn/[branch]/[sem]/[code]/pyqs">["params"] }) {
-  const { code, title } = resolveSubject(await params);
-  return <ResourceList code={code} title={title} kinds={["pyq"]} />;
+async function Body({ params }: { params: Props["params"] }) {
+  const { code, title, base } = resolveSubject(await params);
+  return <ResourceList code={code} title={title} kind="pyq" base={base} />;
 }

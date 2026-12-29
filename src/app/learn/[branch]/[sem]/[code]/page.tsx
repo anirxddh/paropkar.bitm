@@ -1,4 +1,4 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Flag } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { REPO_URL } from "@/components/landing/data";
@@ -15,8 +15,8 @@ function BookList({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
   return (
     <div>
-      <h3 className="mb-3 font-mono text-small tracking-widest text-ink-soft uppercase">{title}</h3>
-      <ol className="grid list-decimal gap-2 pl-5 text-small marker:text-ink-soft">
+      <h3 className="mb-3 text-small text-ink-soft">{title}</h3>
+      <ol className="grid gap-2 text-small">
         {items.map((b) => (
           <li key={b}>{b}</li>
         ))}
@@ -63,12 +63,14 @@ async function Syllabus({ params }: { params: PageProps<"/learn/[branch]/[sem]/[
   const totalHours = course.modules.reduce((s, m) => s + (m.hours ?? 0), 0);
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,700px)_minmax(0,320px)] lg:gap-16">
       <div>
         {course.modules.length > 0 ? (
           <>
             <div className="mb-4 flex items-baseline justify-between gap-4">
-              <h2 className="font-mono text-heading font-semibold">Modules</h2>
+              <h2 className="font-semibold">
+                {course.modules.length} {course.modules.length === 1 ? "module" : "modules"}
+              </h2>
               {totalHours > 0 && <p className="text-small text-ink-soft">{totalHours} lecture hours</p>}
             </div>
             <div className="grid gap-2">
@@ -76,19 +78,19 @@ async function Syllabus({ params }: { params: PageProps<"/learn/[branch]/[sem]/[
                 <details
                   key={m.n}
                   open={i === 0}
-                  className="group rounded-xl border border-line bg-ink-2 open:border-paper/20"
+                  className="group rounded-xl border border-line bg-ink-2 open:border-paper/30"
                 >
-                  <summary className="flex cursor-pointer list-none items-start gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                    <span className="mt-0.5 w-8 shrink-0 font-mono text-small text-marigold">{ROMAN[m.n - 1] ?? m.n}</span>
-                    <span className="flex-1 font-semibold">{m.title || `Module ${ROMAN[m.n - 1] ?? m.n}`}</span>
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-xl px-5 py-3 [&::-webkit-details-marker]:hidden">
+                    <span className="w-9 shrink-0 font-mono text-small font-semibold text-marigold">{ROMAN[m.n - 1] ?? m.n}</span>
+                    <span className="flex-1 font-medium">{m.title || `Module ${ROMAN[m.n - 1] ?? m.n}`}</span>
                     {m.hours && <span className="shrink-0 text-small text-ink-soft">{m.hours} h</span>}
                     <ChevronDown
                       size={18}
                       aria-hidden
-                      className="mt-0.5 shrink-0 text-ink-soft transition group-open:rotate-180"
+                      className="shrink-0 text-ink-soft transition group-open:rotate-180"
                     />
                   </summary>
-                  <p className="px-4 pb-5 pl-16 text-small leading-relaxed text-paper/85 sm:px-5 sm:pl-[4.25rem]">
+                  <p className="px-5 pb-5 text-small text-ink-soft">
                     {m.topics}
                   </p>
                 </details>
@@ -97,7 +99,7 @@ async function Syllabus({ params }: { params: PageProps<"/learn/[branch]/[sem]/[
           </>
         ) : (
           <>
-            <h2 className="mb-4 font-mono text-heading font-semibold">Experiments</h2>
+            <h2 className="mb-4 font-semibold">Experiments</h2>
             <ol className="grid gap-2">
               {course.experiments.map((e, i) => (
                 <li key={i} className="flex gap-4 rounded-xl border border-line bg-ink-2 p-4 text-small">
@@ -111,7 +113,7 @@ async function Syllabus({ params }: { params: PageProps<"/learn/[branch]/[sem]/[
 
         {course.outcomes.length > 0 && (
           <div className="mt-12">
-            <h2 className="mb-4 font-mono text-heading font-semibold">By the end you can</h2>
+            <h2 className="mb-4 font-semibold">By the end you can</h2>
             <ul className="grid gap-2 text-small">
               {course.outcomes.map((o, i) => (
                 <li key={i} className="flex gap-3">
@@ -125,20 +127,19 @@ async function Syllabus({ params }: { params: PageProps<"/learn/[branch]/[sem]/[
       </div>
 
       <aside className="grid content-start gap-8">
-        <BookList title="Textbooks" items={course.textbooks} />
-        <BookList title="Reference books" items={course.references} />
-        <p className="text-small text-ink-soft">
-          Source: curriculum book, p. {course.sourcePage}. Parsed automatically, so{" "}
+        <BookList title={course.textbooks.length === 1 ? "Textbook" : "Textbooks"} items={course.textbooks} />
+        <BookList title={course.references.length === 1 ? "Reference book" : "Reference books"} items={course.references} />
+        <div className="grid gap-2 text-small">
+          <p className="text-ink-soft">From the curriculum book, page {course.sourcePage}. The same for all five campuses.</p>
           <a
             href={`${REPO_URL}/issues/new?title=${encodeURIComponent(`Syllabus error in ${code}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-paper underline underline-offset-4 hover:text-marigold"
+            className="flex min-h-11 items-center gap-2 justify-self-start font-semibold hover:text-marigold"
           >
-            report anything that looks off
+            <Flag size={16} aria-hidden className="text-ink-soft" /> Report a mistake
           </a>
-          .
-        </p>
+        </div>
       </aside>
     </div>
   );

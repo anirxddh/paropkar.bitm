@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ResourceList } from "@/components/learn/ResourceList";
+import { ListSkeleton, ResourceList } from "@/components/learn/ResourceList";
 import { resolveSubject } from "@/lib/subject";
 
-export async function generateMetadata({ params }: PageProps<"/learn/[branch]/[sem]/[code]/notes">): Promise<Metadata> {
+type Props = PageProps<"/learn/[branch]/[sem]/[code]/notes">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code, title } = resolveSubject(await params);
   return { title: `${title} (${code}) notes · Paropkar` };
 }
 
-export default function NotesPage({ params }: PageProps<"/learn/[branch]/[sem]/[code]/notes">) {
+export default function NotesPage({ params }: Props) {
   return (
-    <Suspense fallback={<div aria-hidden className="h-64 animate-pulse rounded-2xl border border-line bg-ink-2" />}>
+    <Suspense fallback={<ListSkeleton />}>
       <Body params={params} />
     </Suspense>
   );
 }
 
-async function Body({ params }: { params: PageProps<"/learn/[branch]/[sem]/[code]/notes">["params"] }) {
-  const { code, title } = resolveSubject(await params);
-  return <ResourceList code={code} title={title} kinds={["notes", "guide"]} />;
+async function Body({ params }: { params: Props["params"] }) {
+  const { code, title, base } = resolveSubject(await params);
+  return <ResourceList code={code} title={title} kind="notes" base={base} />;
 }

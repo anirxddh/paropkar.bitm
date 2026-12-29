@@ -6,7 +6,7 @@ export default function LearnLayout({ children }: LayoutProps<"/learn">) {
   return (
     <>
       <Nav />
-      <main className={`${container} flex-1 py-[clamp(2rem,6vw,4rem)]`}>{children}</main>
+      <main className={`${container} flex-1 pt-6 pb-16 sm:pt-12`}>{children}</main>
       <footer className="border-t border-line">
         <div className={`${container} flex flex-wrap justify-between gap-3 py-6 text-small text-ink-soft`}>
           <p>Syllabus text is from BIT Mesra&apos;s NEP-2020 curriculum books (2024 batch onwards).</p>

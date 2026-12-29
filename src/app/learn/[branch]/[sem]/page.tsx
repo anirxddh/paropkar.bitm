@@ -1,13 +1,16 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import type { Slot, SlotKind } from "@/data/curriculum";
-import { cardBase, cardLink, Crumbs, PageHead, Skeleton } from "@/components/learn/Shell";
+import { ElectiveCard } from "@/components/learn/ElectiveCard";
+import { cardBase, cardLink, PageHead, Skeleton } from "@/components/learn/Shell";
+import { secondary } from "@/components/ui/styles";
 import {
   branches,
   courseTitle,
+  creditsLabel,
   getBranch,
   getSemester,
   isValidSemester,
@@ -30,60 +33,43 @@ export async function generateMetadata({ params }: PageProps<"/learn/[branch]/[s
 const sections: { kind: SlotKind; label: string }[] = [
   { kind: "theory", label: "Theory" },
   { kind: "lab", label: "Labs" },
-  { kind: "other", label: "Projects & activities" },
 ];
 
-function credits(c: number) {
-  return `${c} ${c === 1 ? "credit" : "credits"}`;
-}
-
 function SlotCard({ slot, base }: { slot: Slot; base: string }) {
-  if ("code" in slot) {
-    const body = (
-      <>
-        <div className="flex items-start justify-between gap-3">
-          <span className="font-mono text-small text-ink-soft">{slot.code}</span>
-          {slot.kind !== "other" && (
-            <ArrowUpRight size={16} aria-hidden className="shrink-0 text-ink-soft transition group-hover:text-paper" />
-          )}
-        </div>
-        <p className="font-semibold">{slot.title}</p>
-        <p className="mt-auto text-small text-ink-soft">{credits(slot.credits)}</p>
-      </>
-    );
-    // Projects, training and activity choices have no syllabus or papers.
-    if (slot.kind === "other") return <div className={cardBase}>{body}</div>;
+  if ("options" in slot && slot.options.length > 0)
     return (
-      <Link href={`${base}/${slot.code}`} className={`${cardBase} ${cardLink}`}>
-        {body}
-      </Link>
+      <ElectiveCard
+        group={slot.group}
+        title={slot.title}
+        detail={`${creditsLabel(slot.credits)}, ${slot.options.length} options`}
+        options={slot.options.map((code) => ({ code, title: courseTitle(code), href: `${base}/${code}` }))}
+      />
     );
-  }
 
+  const open = "code" in slot;
+  const body = (
+    <>
+      <span className="flex items-start justify-between gap-3">
+        <span className="font-mono text-small font-semibold text-ink-soft">{open ? slot.code : slot.group}</span>
+        {open && (
+          <ArrowUpRight size={16} aria-hidden className="shrink-0 text-ink-soft transition group-hover:text-paper" />
+        )}
+      </span>
+      <span>
+        <span className="block leading-[1.4] font-semibold">{slot.title}</span>
+        <span className="mt-1 block text-small text-ink-soft">
+          {creditsLabel(slot.credits)}
+          {!open && slot.note && `. ${slot.note}`}
+        </span>
+      </span>
+    </>
+  );
+  // Open electives are chosen elsewhere, so there is nothing of ours to open.
+  if (!open) return <div className={cardBase}>{body}</div>;
   return (
-    <div className={`${cardBase} sm:col-span-2`}>
-      <div className="flex items-start justify-between gap-3">
-        <span className="font-mono text-small text-jade">{slot.group}</span>
-        <span className="text-small text-ink-soft">{credits(slot.credits)}</span>
-      </div>
-      <p className="font-semibold">{slot.title}</p>
-      {slot.note && <p className="text-small text-ink-soft">{slot.note}</p>}
-      {slot.options.length > 0 && (
-        <ul className="mt-1 grid gap-1.5">
-          {slot.options.map((code) => (
-            <li key={code}>
-              <Link
-                href={`${base}/${code}`}
-                className="flex items-baseline gap-3 rounded-lg px-2 py-1.5 -mx-2 transition hover:bg-ink"
-              >
-                <span className="font-mono text-small text-ink-soft">{code}</span>
-                <span className="text-small">{courseTitle(code)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Link href={`${base}/${slot.code}`} className={`${cardBase} ${cardLink}`}>
+      {body}
+    </Link>
   );
 }
 
@@ -102,36 +88,30 @@ async function Subjects({ params }: { params: PageProps<"/learn/[branch]/[sem]">
 
   const sem = getSemester(branch, semParam);
   const base = `/learn/${branch.id}/${semParam}`;
+  const others = sem?.slots.flatMap((s) => ("code" in s && s.kind === "other" ? [s] : [])) ?? [];
 
   return (
     <>
-      <Crumbs
-        items={[
-          { href: "/learn", label: "Branches" },
-          { href: `/learn/${branch.id}`, label: branch.short },
-          { href: base, label: `Sem ${semParam}` },
-        ]}
-      />
-      <PageHead title={`Semester ${semParam}`}>
+      <PageHead
+        title={`Semester ${semParam}`}
+        action={
+          <Link href={`/learn/${branch.id}`} className={secondary}>
+            Other semesters <ChevronDown size={16} aria-hidden />
+          </Link>
+        }
+      >
         {sem
-          ? `${branch.short} · ${semesterCredits(sem)} credits. Open a subject for its syllabus, notes and PYQs.`
+          ? `${branch.short}, ${creditsLabel(semesterCredits(sem))}. The syllabus is the same on every campus.`
           : `We don't have the ${branch.short} course structure for this semester yet.`}
       </PageHead>
-
-      {sem && sem.n <= 2 && branch.id !== "ece" && (
-        <p className="-mt-6 mb-10 max-w-[60ch] text-small text-ink-soft">
-          First-year subjects are common to all branches. Your branch may take Chemistry and Physics in the other
-          semester.
-        </p>
-      )}
 
       {sem &&
         sections.map(({ kind, label }) => {
           const slots = sem.slots.filter((s) => s.kind === kind);
           if (!slots.length) return null;
           return (
-            <section key={kind} className="mb-10">
-              <h2 className="mb-4 font-mono text-small tracking-widest text-ink-soft uppercase">{label}</h2>
+            <section key={kind} className="mb-6 sm:mb-8">
+              <h2 className="mb-3 font-mono text-small font-semibold tracking-widest uppercase">{label}</h2>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {slots.map((s) => (
                   <SlotCard key={"code" in s ? s.code : s.group} slot={s} base={base} />
@@ -140,6 +120,23 @@ async function Subjects({ params }: { params: PageProps<"/learn/[branch]/[sem]">
             </section>
           );
         })}
+
+      <div className="grid max-w-[70ch] gap-2 text-small text-ink-soft">
+        {others.length > 0 && (
+          <p>
+            {new Intl.ListFormat("en-GB").format(
+              others.map((s) => `${s.title} (${s.code}, ${creditsLabel(s.credits).toLowerCase()})`),
+            )}{" "}
+            {others.length > 1 ? "have no syllabus or papers, so they have no page." : "has no syllabus or papers, so it has no page."}
+          </p>
+        )}
+        {sem && sem.n <= 2 && branch.id !== "ece" && (
+          <p>
+            First-year subjects are common to all branches. Your branch may take Chemistry and Physics in the other
+            semester.
+          </p>
+        )}
+      </div>
     </>
   );
 }

@@ -20,6 +20,10 @@ export async function POST(request: Request) {
   const meta = checkMeta(body, file.value.kind);
   if (!meta.ok) return json(400, { error: meta.error });
 
+  // Files belong to the uploader's own campus, so it comes from the profile.
+  const { data: profile } = await supabase.from("profiles").select("campus").eq("id", userId).maybeSingle();
+  if (!profile) return json(403, { error: "Finish your profile first." });
+
   const { code, kind, sha256, size } = file.value;
   const key = fileKey(kind, code, sha256);
 
@@ -42,7 +46,7 @@ export async function POST(request: Request) {
 
   const { data, error } = await supabase
     .from("resources")
-    .insert({ subject_code: code, kind, sha256, file_key: key, size_bytes: size, uploader: userId, ...meta.value })
+    .insert({ subject_code: code, kind, sha256, file_key: key, size_bytes: size, uploader: userId, campus: profile.campus, ...meta.value })
     .select("id")
     .single();
 
