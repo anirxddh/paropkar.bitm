@@ -96,7 +96,13 @@ export const categories: Category[] = [
         live: true,
         href: "/timetable",
       },
-      { icon: SquareCheck, name: "Attendance Tracker", desc: "Know exactly how many classes you can still miss." },
+      {
+        icon: SquareCheck,
+        name: "Attendance Tracker",
+        desc: "Know exactly how many classes you can still miss.",
+        live: true,
+        href: "/attendance",
+      },
       { icon: Trophy, name: "Events & Hackathons", desc: "Every fest, workshop and hackathon on your campus." },
       {
         icon: TrendingUp,
