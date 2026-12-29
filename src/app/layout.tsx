@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Devanagari } from "next/font/google";
+import { Notices } from "@/components/ui/Notice";
 import "./globals.css";
 
 // Headings and the brand. Only the weights we actually use are loaded.
@@ -14,7 +15,7 @@ const plexMono = IBM_Plex_Mono({
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -38,7 +39,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${plexMono.variable} ${plexSans.variable} ${plexDeva.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Notices />
+      </body>
     </html>
   );
 }

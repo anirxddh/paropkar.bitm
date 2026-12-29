@@ -6,6 +6,7 @@ import {
   FileText,
   GraduationCap,
   Lightbulb,
+  Megaphone,
   MessageCircleQuestionMark,
   PackageSearch,
   ShoppingBag,
@@ -18,6 +19,7 @@ import {
 
 export const REPO_URL = "https://github.com/anirxddh/paropkar.bitm";
 
+// Names shown on the landing page. The ids used everywhere else are in src/lib/resources.ts.
 export const campuses = ["Mesra", "Deoghar", "Jaipur", "Noida", "Patna"] as const;
 
 export type Accent = "marigold" | "jade";
@@ -89,7 +91,7 @@ export const categories: Category[] = [
       },
       { icon: CalendarDays, name: "Timetable Maker", desc: "Build your week once. Stop asking your classmate every morning." },
       { icon: SquareCheck, name: "Attendance Tracker", desc: "Know exactly how many classes you can still miss." },
-      { icon: Trophy, name: "Events & Hackathons", desc: "Every fest, workshop and hackathon across all five campuses." },
+      { icon: Trophy, name: "Events & Hackathons", desc: "Every fest, workshop and hackathon on your campus." },
       { icon: TrendingUp, name: "Semester Timeline", desc: "Where you are in the semester, and what's coming next." },
     ],
   },
@@ -112,3 +114,12 @@ export const categories: Category[] = [
     ],
   },
 ];
+
+/** What the All tools overlay lists: the bento's cards, plus Updates, which has no card. */
+export const toolGroups = categories.map((c) => ({
+  ...c,
+  features:
+    c.id === "campus-life"
+      ? [...c.features, { icon: Megaphone, name: "Updates", desc: "What's changing on your campus." } satisfies Feature]
+      : c.features,
+}));

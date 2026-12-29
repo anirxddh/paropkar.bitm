@@ -101,3 +101,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The page behind an open dialog or sheet stays put. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
