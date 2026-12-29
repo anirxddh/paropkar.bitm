@@ -22,6 +22,14 @@ The landing page and the Learn section are built. 12 of the 14 feature cards hav
 - Writing application code.
 - A full admin area. Maintainers get one page, "To check".
 
+## Left out on purpose
+
+Decided by Aniruddh. Don't build, stub or suggest these.
+
+- **Professor ratings.** They can turn into personal attacks on real people.
+- **Group chat.** WhatsApp groups already do it.
+- **AI chatbot.** It costs money to run, and the site doesn't need it.
+
 This would be a failure if: features look like separate websites, or students must fill in a lot before a page is useful.
 
 ## Decided by Aniruddh
@@ -29,7 +37,7 @@ This would be a failure if: features look like separate websites, or students mu
 - The landing page is the dashboard after sign-in. The bento is the menu.
 - Cards show live information after sign-in, and an "All tools" button on every page opens the same bento.
 - System first, then pages in batches, then a tidy-up pass. Existing pages are imported and designed over.
-- Mess Feed follows https://messfeed.xyz (made by a friend), in Paropkar's type and colours.
+- Mess Feed has its own layout: a line through the day, and a whole-week board. It carries no credit line.
 - The five campuses are separate spaces. Shared: syllabuses, question papers, and one list of class dates, exams and holidays.
 - Every hostel has its own mess menu. It repeats every week until someone changes it.
 - Students pick their hostel in their campus profile.
@@ -150,30 +158,54 @@ For the code: cards ask for Plex Sans at weight 600, but `layout.tsx` loads only
 
 Then a tidy-up pass over every page: names, spacing, states, contrast, unused parts.
 
+### Batch 5: five new tools
+
+Added by Aniruddh on 29 December 2026. All are on the "New features" page in Figma, desktop and phone. Layouts and rules below are Claude's **(call)** unless he changes them. Each also gets a card on the home page and in All tools.
+
+- **Lost and Found** (`/lost`). A board of tags. Something found is a solid paper tag; something lost is only its dashed outline. The finder asks one question only the owner can answer, and answers go to the finder alone. Never show the name, photo or roll number on a found ID card. Tags come down after 30 days or when returned.
+- **Rides** (`/rides`). A departures board: when, where to, from, share and free seats as dots. A line on top appears before holidays, from the shared holiday list. The person offering accepts each request, then both see a phone number. "Girls only" rides are hidden from everyone else and need an optional gender field, never shown on a profile. No payments.
+- **Grade calculator** (`/grades`). A marks ruler: marks so far in jade, marks still needed in marigold, and the grade lines underneath. Needed = the grade's lowest mark minus marks so far. Above 50 is "Out of reach"; zero or less is "Already yours".
+- **Exam mode** (`/exams`, and it takes over the home page). Turns on 7 days before the first exam in the shared list and off the day after the last. An admit-card ticket shows the next paper and the days left, then one question paper to solve next, then every paper with papers solved. Students add their own papers, because the college list has only the first and last day. It can be turned off.
+- **Important numbers** (`/numbers`). Opens without signing in, and is saved on the device for when there is no signal. 112 comes first, then the helplines, then the campus list.
+
+Marks for a theory course, from the BIT Mesra syllabus PDFs: Quiz 1 10, mid-sem 25, Quiz 2 10, teacher's assessment 5, end-sem 50. Students can change the totals.
+
+| Grade | Marks | Points |
+|---|---|---|
+| A+ | 90 and above | 10 |
+| A | 80 to 89 | 9 |
+| B | 70 to 79 | 8 |
+| C | 60 to 69 | 7 |
+| D | 50 to 59 | 6 |
+| E | 40 to 49 | 5 |
+| F | below 40 | 0 |
+
+From the BIT Mesra UG ordinance, 2018. Confirm with the exam office that it still applies.
+
+| Number | What | Source |
+|---|---|---|
+| 112 | Police, fire, ambulance | Ministry of Education, student support list |
+| 14416 | Tele-MANAS, mental health support | same |
+| 1800-180-5522 | Anti-ragging helpline | same |
+| 181 | Women's helpline | same |
+
+Campus numbers are blank on purpose. Never guess one. Each goes live only after a maintainer has called it, with the date it was last checked.
+
 ## Mess Feed
 
-What we keep from messfeed.xyz: a short set-up it remembers, a day strip with today marked, one card per meal with its timings, dishes as chips, an "Up next" tag, favourite dishes highlighted, and "report a wrong menu".
+Two views, switched at the top. The campus and hostel come from the profile, so there is no set-up.
 
-| | MessFeed | Paropkar |
-|---|---|---|
-| Set-up | Hostel, then mess | Campus and hostel come from the profile, so there is no set-up |
-| Days | A scrolling strip of dates, last month to next | This week, Monday to Sunday, because the menu repeats weekly |
-| First thing you see | Welcome card, then four equal meal cards | The meal being served now or next, large; the other meals below it |
-| Selected day | White tile | Marigold tile, ink text |
-| Weekend | Red labels | Same quiet colour as other days |
-| Meal icons | Grey circle | Jade on ink, as in the Campus Life cards |
-| Headings | Sans | Plex Mono |
-| Ratings | None seen | Thumbs up or down per meal, as the landing page promises **(call)** |
-| Calorie tracking | Yes | Left out: nobody has the data **(call)** |
-| Theme and sync buttons | Yes | Left out |
+- **Today.** A line runs through the day from breakfast to dinner. The meal being served is open on the line, with each dish on its own row and a star to mark favourites. Meals that are over go quiet. Between meals the next one opens, marked "Up next".
+- **Whole week.** The board on the mess wall: days down, meals across, today outlined in jade. On phones each day opens and closes, and today starts open.
+- **Rating.** Good or Not good, one vote per student per meal, from when it is served until midnight. **(call)**
+- **Favourites.** Starred dishes turn marigold everywhere, with a short list of when they are next on.
+- **Left out:** calorie tracking, because nobody has the data. **(call)**
 
 Extra screens: pick your hostel, no menu yet (anyone who eats there can add the first one), report a wrong menu, edit the menu (the student who added it, or a maintainer), save for every week or just one day, signed out (Mesra, Deoghar and Patna only). **(call)**
 
-A small credit, "Inspired by MessFeed", links to the friend's site. Nothing is copied from it: the bowl illustration and wording are his. **(call)**
-
 ## Figma file
 
-Pages: Start here, System, Home, Learn and account, Campus tools, Community, Live reference.
+Pages: Start here, System, Home, Learn and account, Campus tools, Community, New features, Live reference.
 
 Beside each page frame is a short note for the builder: its web address, its page type, where the data comes from, its states, and what must not change. Component names match the code.
 
