@@ -31,7 +31,8 @@ export type CalendarDate = {
   staffOnly?: true;
 };
 
-/** The months the Timeline covers. Later holidays show only under Holidays. */
+/** The months the Timeline covers. Later holidays show only under Holidays.
+ *  Each timetable is saved under `from`, so keep it on 1 January or 1 July. */
 export const SEMESTER = { name: "Spring 2027", from: "2027-01-01", to: "2027-06-30" };
 
 // Spring 2027, undergraduate. Academic calendar APO/2026-27/31, 6 November 2026.

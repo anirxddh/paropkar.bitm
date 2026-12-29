@@ -49,6 +49,11 @@ export function isDay(v: string) {
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = "January February March April May June July August September October November December".split(" ");
 
+/** The Monday of that day's week. */
+export function mondayOf(day: string) {
+  return addDays(day, -((new Date(utc(day)).getUTCDay() + 6) % 7));
+}
+
 /** "Tue 23" */
 export function weekday(day: string) {
   const d = new Date(utc(day));
@@ -108,6 +113,16 @@ export function describe(d: TimelineDate) {
   return parts.length === 1 ? parts[0] : parts.map((p) => p.replace(/\.?$/, ".")).join(" ");
 }
 
+/** Why there are no classes that day ("Holi", "Mid-sems"), or null when there are. */
+export function noClasses(dates: TimelineDate[], day: string): string | null {
+  const begin = dates.find((d) => d.role === "classes-begin");
+  const end = dates.find((d) => d.role === "classes-end");
+  if (begin && day < begin.from) return `Classes begin on ${shortDay(begin.from)}`;
+  if (end && day > end.to) return "Classes are over";
+  const off = dates.find((d) => d.from <= day && day <= d.to && (d.role === "mid-sems" || (d.kind === "holiday" && !d.staffOnly)));
+  return off ? (off.role === "mid-sems" ? "Mid-sems" : off.title) : null;
+}
+
 export type Weeks = { total: number; current: number | null; midSems: number[] };
 
 /** Teaching weeks run Monday to Sunday, from the week classes begin. */
@@ -115,7 +130,7 @@ export function weeksOf(dates: TimelineDate[], today: string): Weeks | null {
   const begin = dates.find((d) => d.role === "classes-begin")?.from;
   const end = dates.find((d) => d.role === "classes-end")?.from;
   if (!begin || !end || end < begin) return null;
-  const monday = addDays(begin, -((new Date(utc(begin)).getUTCDay() + 6) % 7));
+  const monday = mondayOf(begin);
   const week = (day: string) => Math.floor(daysBetween(monday, day) / 7) + 1;
 
   const mid = dates.find((d) => d.role === "mid-sems");
