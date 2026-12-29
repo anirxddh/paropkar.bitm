@@ -14,6 +14,7 @@ const sections = [
     p: [
       "When you sign in: your name, college email, campus, hostel, branch and batch year.",
       "When you contribute: the files you share with their details, your upvotes and reports, and any dates you change on the Semester Timeline.",
+      "When you use Timetable: your classes, times and rooms.",
       "Browsing without signing in stores nothing about you.",
     ],
   },
@@ -23,6 +24,7 @@ const sections = [
       "Other signed-in students can look up your name, campus, branch and batch year. Your email and hostel are never shown.",
       "Anyone can open the files you share. They are marked with your campus.",
       "Anyone can see a date you change. Only signed-in students see your name next to it.",
+      "Your timetable is only yours. If you share it, students in your campus, branch and year can copy it, without seeing whose it is.",
       "No ads, no trackers, and we never sell or share your data.",
     ],
   },
@@ -33,7 +35,7 @@ const sections = [
   {
     h: "Deleting your account",
     p: [
-      "Open Profile and choose Delete account. Your profile, upvotes and reports go at once. Notes and papers you shared, and dates you changed, stay up without your name, unless you delete the files first.",
+      "Open Profile and choose Delete account. Your profile, timetable, upvotes and reports go at once. Notes and papers you shared, and dates you changed, stay up without your name, unless you delete the files first.",
     ],
   },
 ];
