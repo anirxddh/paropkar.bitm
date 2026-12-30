@@ -74,7 +74,14 @@ export const categories: Category[] = [
         href: "/learn",
       },
       { icon: GraduationCap, name: "Survival Guides", desc: "How to actually pass this subject, from someone who just did." },
-      { icon: Clock, name: "Library Deadlines", desc: "A nudge before the fine does the reminding for you.", wide: true },
+      {
+        icon: Clock,
+        name: "Library Deadlines",
+        desc: "See which book is due next, before the fine does the reminding.",
+        wide: true,
+        live: true,
+        href: "/library",
+      },
     ],
   },
   {
