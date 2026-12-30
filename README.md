@@ -60,6 +60,7 @@ The site is still being built and isn't online yet. These parts work today:
 | **Semester Timeline** | Countdown to the next exam, with class dates, exams and holidays. Students can correct a wrong date |
 | **Timetable**         | Your week, your next class, and a copy of a classmate's timetable if they've shared one             |
 | **Attendance**        | Mark each class with one tap, and see how many you can still miss while staying at 75%              |
+| **Library Deadlines** | The books you have out, and how many days are left on each one                                       |
 | **Accounts**          | Sign in with Google or an email link, for college emails only, with a profile you can delete        |
 
 <br>
@@ -76,7 +77,6 @@ The site is still being built and isn't online yet. These parts work today:
 ### Next
 
 - [ ] **Mess Feed**: this week's menu and timings, rated by the students eating it
-- [ ] **Library Deadlines**: a reminder before the fine
 - [ ] **Events and Hackathons**: every fest, workshop and hackathon on your campus
 - [ ] **Signed-in home page**: today's classes, meals and dates at a glance
 
@@ -98,7 +98,7 @@ The site is still being built and isn't online yet. These parts work today:
 - [ ] **Grade Calculator**: the marks you still need for each grade
 - [ ] **Exam Mode**: your next paper and what to solve before it
 - [ ] **Important Numbers**: helplines and campus contacts that open without a signal
-- [ ] **Reminders** in the browser
+- [ ] **Reminders** in the browser, starting with library books
 
 ### Not planned
 
